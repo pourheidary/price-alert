@@ -1,0 +1,10 @@
+Run at: Sun Nov 29 10:08:46 UTC 2026
+Runner IP: 20.97.199.86
+=== euro-vital-magnesium-bisglycinat-60-tabs-82183 ===
+HTTP 200, time 0.096787s
+Could not parse JSON. First 300 bytes:
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,user-scalable=no,initial-scale=1,maximum-scale=1,minimum-scale=1"><meta http-equiv="X-UA-Compatible" content="ie=edge"><link rel="preconnect" href="https://statics.delivery.sotoon.ir"><link h
+=== eurho-vital-zink-plus-40-mg-60-caps-87973 ===
+HTTP 200, time 0.039583s
+Could not parse JSON. First 300 bytes:
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,user-scalable=no,initial-scale=1,maximum-scale=1,minimum-scale=1"><meta http-equiv="X-UA-Compatible" content="ie=edge"><link rel="preconnect" href="https://statics.delivery.sotoon.ir"><link h
