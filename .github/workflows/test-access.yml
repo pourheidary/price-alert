@@ -1,0 +1,40 @@
+name: Test khanoumi access
+
+on:
+  push:
+    paths:
+      - .github/workflows/test-access.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Call khanoumi API
+        run: |
+          UA="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
+          {
+            echo "Run at: $(date -u)"
+            echo "Runner IP: $(curl -s --max-time 10 https://api.ipify.org)"
+            for slug in euro-vital-magnesium-bisglycinat-60-tabs-82183 eurho-vital-zink-plus-40-mg-60-caps-87973; do
+              echo "=== $slug ==="
+              curl -s -o body.json -w "HTTP %{http_code}, time %{time_total}s\n" --max-time 30 \
+                -A "$UA" -H "Accept: application/json" \
+                "https://www.khanoumi.com/api/ntl/v1/products/slug/$slug" || echo "curl failed (exit $?)"
+              python3 -c "import json;d=json.load(open('body.json'))['data'];print('isSalable =',d.get('isSalable'),'| salesPrice =',d.get('salesPrice'))" 2>/dev/null \
+                || { echo "Could not parse JSON. First 300 bytes:"; head -c 300 body.json 2>/dev/null; echo; }
+            done
+          } 2>&1 | tee test-result.txt
+
+      - name: Save result to repo
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add test-result.txt
+          git commit -m "Test result: khanoumi access" || echo "nothing to commit"
+          git push
