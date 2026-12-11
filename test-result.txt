@@ -1,5 +1,14 @@
-Run at: 2026-12-11 09:01:59 UTC
+Run at: 2026-12-11 09:02:29 UTC
 == A0 page: 200 text/html; charset=utf-8 len 2006 | cookies: []
+== FULL A0 HTML ==
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,user-scalable=no,initial-scale=1,maximum-scale=1,minimum-scale=1"><meta http-equiv="X-UA-Compatible" content="ie=edge"><link rel="preconnect" href="https://statics.delivery.sotoon.ir"><link href="https://statics.delivery.sotoon.ir/cssfont_vazirmatn_700" rel="stylesheet"><style>:root{--primary-10:#faf7ff;--primary-30:#d8c1ff;--primary-130:#471882;--primary-150:#33115d}#captcha{margin:24px auto 0;display:flex;justify-content:center}html{height:100%}body{background-image:radial-gradient(63.79% 56.18% at 50% 50%,var(--primary-30)0%,var(--primary-10)100%);height:100%;margin:0;font-family:vazir,sans-serif}.content{text-align:center;z-index:1;padding:22vh 10% 0;position:relative;font-family:Vazirmatn,sans-serif}.content__title{color:var(--primary-150);margin-top:0;margin-bottom:24px;font-size:114px;line-height:1}.content__subtitle{color:var(--primary-150);margin:0;font-size:46px}.content__details{color:var(--primary-130);flex-direction:column;margin-top:20px;margin-bottom:0;font-size:24px;font-weight:600;line-height:2;display:flex}@media (width<=768px){.content{z-index:1;padding-top:10vh;position:relative}.content__title{font-size:70px}.content__subtitle{font-size:28px}.content__details{font-size:16px;font-weight:700}}</style></head><body dir="rtl"><main class="content"><h1 class="content__title">...</h1><h2 class="content__subtitle">در حال بررسی مرورگر شما</h2><p class="content__details"><span>پس از بررسی بصورت خودکار به khanoumi.com هدایت خواهید شد.</span><span>لطفا منتظر بمانید...</span></p><script>document.addEventListener("DOMContentLoaded", function () {
+                setTimeout(function () {
+                    document.cookie = '__zrkjc=1796979749_957df08b8c2281f49a1ddda51c03d95d; Max-Age=1200; Path=/; Domain=' + encodeURIComponent('khanoumi.com');
+                    location.reload();
+                }, 2 * 1000);
+            });</script></main></body></html>
+
+== END ==
 == A1 www api: 200 text/html; charset=utf-8 -> not JSON, first 150: <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,user-scalable=no,initial-scale=1,maximum-
 == A2 www api trailing slash: 200 text/html; charset=utf-8 -> not JSON, first 150: <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,user-scalable=no,initial-scale=1,maximum-
 == A3 api.khanoumi.com: -1  -> not JSON, first 150: URLError(gaierror(-2, 'Name or service not known'))
