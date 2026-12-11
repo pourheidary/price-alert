@@ -15,26 +15,68 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Call khanoumi API
+      - name: Probe khanoumi
+        shell: python
         run: |
-          UA="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
-          {
-            echo "Run at: $(date -u)"
-            echo "Runner IP: $(curl -s --max-time 10 https://api.ipify.org)"
-            for slug in euro-vital-magnesium-bisglycinat-60-tabs-82183 eurho-vital-zink-plus-40-mg-60-caps-87973; do
-              echo "=== $slug ==="
-              curl -s -o body.json -w "HTTP %{http_code}, time %{time_total}s\n" --max-time 30 \
-                -A "$UA" -H "Accept: application/json" \
-                "https://www.khanoumi.com/api/ntl/v1/products/slug/$slug" || echo "curl failed (exit $?)"
-              python3 -c "import json;d=json.load(open('body.json'))['data'];print('isSalable =',d.get('isSalable'),'| salesPrice =',d.get('salesPrice'))" 2>/dev/null \
-                || { echo "Could not parse JSON. First 300 bytes:"; head -c 300 body.json 2>/dev/null; echo; }
-            done
-          } 2>&1 | tee test-result.txt
+          import urllib.request, urllib.error, json, re, http.cookiejar, time
+          UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+          BASE = "https://www.khanoumi.com"
+          SLUGS = ["euro-vital-magnesium-bisglycinat-60-tabs-82183", "eurho-vital-zink-plus-40-mg-60-caps-87973"]
+          out = []
+          def log(*a): out.append(" ".join(str(x) for x in a))
+          cj = http.cookiejar.CookieJar()
+          opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
+
+          def get(url, headers):
+              req = urllib.request.Request(url, headers=headers)
+              try:
+                  r = opener.open(req, timeout=30)
+                  return r.status, r.headers.get("content-type", ""), r.read().decode("utf-8", "replace")
+              except urllib.error.HTTPError as e:
+                  return e.code, e.headers.get("content-type", ""), e.read().decode("utf-8", "replace")
+              except Exception as e:
+                  return -1, "", repr(e)
+
+          log("Run at:", time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()))
+          slug = SLUGS[0]
+          page_url = f"{BASE}/products/{slug}"
+
+          # A) visit product page first (cookies), then API with browser-like headers
+          st, ct, html = get(page_url, {"User-Agent": UA, "Accept": "text/html,application/xhtml+xml", "Accept-Language": "fa-IR,fa;q=0.9,en;q=0.8"})
+          log("== A0 page:", st, ct, "len", len(html), "| cookies:", [c.name for c in cj])
+          xhr = {"User-Agent": UA, "Accept": "application/json, text/plain, */*", "Referer": page_url, "Origin": BASE,
+                 "Sec-Fetch-Site": "same-origin", "Sec-Fetch-Mode": "cors", "Sec-Fetch-Dest": "empty",
+                 "Accept-Language": "fa-IR,fa;q=0.9", "X-Requested-With": "XMLHttpRequest"}
+          for name, url in {
+              "A1 www api": f"{BASE}/api/ntl/v1/products/slug/{slug}",
+              "A2 www api trailing slash": f"{BASE}/api/ntl/v1/products/slug/{slug}/",
+              "A3 api.khanoumi.com": f"https://api.khanoumi.com/ntl/v1/products/slug/{slug}",
+              "A4 api.khanoumi.com/api": f"https://api.khanoumi.com/api/ntl/v1/products/slug/{slug}",
+          }.items():
+              st, ct, body = get(url, xhr)
+              try:
+                  d = json.loads(body)["data"]
+                  log(f"== {name}: {st} {ct} -> JSON OK isSalable={d.get('isSalable')} salesPrice={d.get('salesPrice')}")
+              except Exception:
+                  log(f"== {name}: {st} {ct} -> not JSON, first 150:", body[:150].replace("\n", " "))
+
+          # B) look inside product page HTML for price / stock data
+          for s in SLUGS:
+              st, ct, html = get(f"{BASE}/products/{s}", {"User-Agent": UA, "Accept": "text/html", "Accept-Language": "fa-IR,fa;q=0.9"})
+              log(f"== B {s}: {st} len {len(html)}")
+              for kw in ["isSalable", "salesPrice", "1400000", "1,400,000", "ناموجود", "ld+json", "__NUXT__", "__NEXT_DATA__", "__INITIAL_STATE__", "product:price", "availability", "<title"]:
+                  i = html.find(kw)
+                  if i >= 0:
+                      log(f"   [{kw}] ...{html[max(0, i-80):i+150]}...".replace("\n", " "))
+              log("   script srcs:", re.findall(r'<script[^>]*src="([^"]+)"', html)[:6])
+
+          open("test-result.txt", "w").write("\n".join(out) + "\n")
+          print("\n".join(out))
 
       - name: Save result to repo
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git add test-result.txt
-          git commit -m "Test result: khanoumi access" || echo "nothing to commit"
+          git commit -m "Test result 2: khanoumi access" || echo "nothing to commit"
           git push
